@@ -51,7 +51,7 @@ void main() {
       test(
         'groups simultaneous steps into one UTC alert, then cancels',
         () async {
-          expect(await alerts.start(plan, sound: true), isNull);
+          expect(await alerts.start((_) => plan, sound: true), isNull);
           expect(device.pending, hasLength(2));
           final first = device.pending.first;
           expect(first['body'], 'Take out potatoes\nFinish beans');
@@ -66,21 +66,58 @@ void main() {
         },
       );
 
+      test(
+        'start now resolves times after permission and keeps the full interval',
+        () async {
+          late DateTime ready;
+          final error = await alerts.start((now) {
+            expect(
+              device.calls,
+              contains(
+                android ? 'requestExactAlarmsPermission' : 'checkPermissions',
+              ),
+            );
+            ready = now;
+            return [
+              (at: now, text: 'Start'),
+              (at: now.add(const Duration(minutes: 1)), text: 'Finish'),
+            ];
+          }, sound: true);
+          expect(error, isNull);
+          expect(
+            DateTime.parse(device.pending.single['scheduledDateTimeISO8601']),
+            ready.toUtc().add(const Duration(minutes: 1)),
+          );
+        },
+      );
+
+      test('a missed start cannot silently shorten a scheduled cook', () async {
+        final error = await alerts.start(
+          (now) => [
+            (at: now.subtract(const Duration(seconds: 15)), text: 'Start'),
+            (at: now.add(const Duration(seconds: 45)), text: 'Finish'),
+          ],
+          sound: true,
+        );
+        expect(error, contains('first step has passed'));
+        expect(device.calls, isNot(contains('zonedSchedule')));
+      });
+
       test('silent timers disable the native sound', () async {
-        expect(await alerts.start(plan, sound: false), isNull);
+        expect(await alerts.start((_) => plan, sound: false), isNull);
         expect(device.pending.first['platformSpecifics'][soundKey], isFalse);
       });
 
       test('permission denial leaves nothing scheduled', () async {
         device.notifications = false;
-        expect(await alerts.start(plan, sound: true), isNotNull);
+        expect(await alerts.start((_) => plan, sound: true), isNotNull);
         expect(device.calls, isNot(contains('zonedSchedule')));
       });
 
       if (android) {
         test('refuses to substitute inexact timers', () async {
           device.exactAlarms = false;
-          expect(await alerts.start(plan, sound: true), isNotNull);
+          expect(await alerts.start((_) => plan, sound: true), isNotNull);
           expect(device.calls, isNot(contains('zonedSchedule')));
         });
       } else {
@@ -89,14 +126,14 @@ void main() {
             65,
             (i) => (at: at.add(Duration(minutes: i)), text: 'Step $i'),
           );
-          expect(await alerts.start(many, sound: false), contains('64'));
+          expect(await alerts.start((_) => many, sound: false), contains('64'));
           expect(device.calls, isNot(contains('zonedSchedule')));
         });
       }
 
       test('rolls back when the device drops a scheduled alert', () async {
         device.dropLast = true;
-        expect(await alerts.start(plan, sound: false), isNotNull);
+        expect(await alerts.start((_) => plan, sound: false), isNotNull);
         expect(device.calls.last, 'cancelAll');
         expect(device.pending, isEmpty);
       });
