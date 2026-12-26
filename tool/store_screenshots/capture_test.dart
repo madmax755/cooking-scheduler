@@ -9,23 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Step;
 import 'package:simmer/alerts.dart';
 import 'package:simmer/book.dart';
-import 'package:simmer/chart.dart';
 import 'package:simmer/format.dart' as format;
 import 'package:simmer/main.dart';
 import 'package:simmer/model.dart';
 import 'package:simmer/planner.dart';
 import 'package:simmer/schedule.dart';
 
-const _kitchen = Kitchen(ovens: 2);
+const _kitchen = Kitchen(ovens: 1);
 const _dishes = [
   Dish(
     id: 'chicken',
     name: 'Lemon roast chicken',
     method: Method.oven,
-    temp: 190,
-    prep: 5,
-    cook: 60,
-    rest: 15,
+    temp: 200,
+    prep: 10,
+    cook: 80,
+    rest: 20,
   ),
   Dish(
     id: 'potatoes',
@@ -33,7 +32,7 @@ const _dishes = [
     method: Method.oven,
     temp: 200,
     prep: 20,
-    cook: 50,
+    cook: 60,
     rest: 0,
   ),
   Dish(
@@ -89,7 +88,21 @@ Book _menu({required bool running, required DateTime now}) {
     serve: DateTime(2026, 11, 22, 18),
     dishes: _dishes,
   );
-  final steps = schedule(roast.dishes, _kitchen).steps;
+  final plan = schedule(roast.dishes, _kitchen);
+  final steps = plan.steps;
+  expect(plan.error, isNull);
+  expect(plan.waits, isEmpty);
+  expect(steps.where((step) => step.phase == Phase.preheat), hasLength(1));
+  expect(
+    steps.where((step) => step.phase == Phase.cook && step.oven == 1),
+    hasLength(4),
+  );
+  expect(
+    steps
+        .map((step) => format.instruction(step, _kitchen))
+        .where((instruction) => RegExp(r'\bthe oven \d').hasMatch(instruction)),
+    isEmpty,
+  );
   final dismissed = running
       ? format
             .at(
@@ -228,8 +241,8 @@ Future<void> _capture(
   expect(
     now,
     running
-        ? DateTime(2026, 11, 22, 16, 48, 18)
-        : DateTime(2026, 11, 22, 16, 2),
+        ? DateTime(2026, 11, 22, 16, 58, 18)
+        : DateTime(2026, 11, 22, 15, 47),
   );
   final book = _menu(running: running, now: now);
   final boundary = GlobalKey();
@@ -300,63 +313,57 @@ Future<void> _capture(
           await tester.pumpAndSettle();
         }
         await showChart();
-        if (!wide) {
-          // The taller phones can display an expanded oven lane in full.
-          if (deviceName != 'ios-6.5') {
-            await tester.tap(find.text('Oven 1'));
-            await tester.pumpAndSettle();
-          }
-          final chart = tester.getRect(find.byType(CookingChart));
-          await scrollTo(chart.top - tester.getTopLeft(viewport).dy - 8);
+        expect(find.text('Sunday Roast'), findsOneWidget);
+        expect(find.text('Serve at'), findsOneWidget);
+        if (deviceName == 'ios-6.5') {
+          // Keep the full meal header visible and finish the carrot bar label
+          // before the viewport edge.
+          await scrollTo(12);
         }
       case '02-dishes':
-        if (wide) {
-          await scrollTo(scroll.position.maxScrollExtent);
-        } else {
-          final ovens = find.widgetWithText(
-            ListTile,
-            '2 ovens  ·  15 min preheat',
-          );
-          final tabs = find.byType(SegmentedButton<bool>);
-          final visible = tester.getRect(viewport);
-          final needed = tester.getBottomLeft(ovens).dy + 1 - visible.bottom;
-          final beforeTabs = tester.getTopLeft(tabs).dy - visible.top;
-          final afterTabs = tester.getBottomLeft(tabs).dy - visible.top;
-          await scrollTo(needed <= beforeTabs ? needed : afterTabs + 5);
+        if (deviceName == 'ios-6.5') {
+          // Leave breathing room below the app bar and finish the last
+          // visible card's temperature line.
+          await scrollTo(6);
         }
       case '03-cooking':
-        expect(find.text('Up next · Prep Roast potatoes'), findsOneWidget);
+        const next = 'Put Roast potatoes in the oven';
+        expect(find.text('Up next · $next'), findsOneWidget);
         expect(find.text('0:01:42'), findsOneWidget);
-        if (wide) {
-          await showChart();
-        } else {
-          final timeline = find.byType(Timeline);
-          final rows = find.descendant(
-            of: timeline,
-            matching: find.textContaining(
-              RegExp(r'^(Preheat|Prep|Put|Start|Take|Ready) '),
-              findRichText: true,
-            ),
-          );
-          final bottom = tester.getBottomLeft(viewport).dy;
-          // Finish the last visible row at the scroll edge when there is
-          // enough room above the meal title to move the viewport.
-          final offset = rows
-              .evaluate()
-              .map((text) {
-                RenderBox? row;
-                text.visitAncestorElements((ancestor) {
-                  if (ancestor.widget is! ColoredBox) return true;
-                  row = ancestor.findRenderObject()! as RenderBox;
-                  return false;
-                });
-                final box = row!;
-                return box.localToGlobal(box.size.bottomLeft(Offset.zero)).dy -
-                    bottom;
-              })
-              .firstWhere((offset) => offset >= 0);
-          if (offset <= 20) await scrollTo(offset);
+        final timeline = find.byType(Timeline);
+        final rows = find.descendant(
+          of: timeline,
+          matching: find.textContaining(
+            RegExp(r'^(Preheat|Prep|Put|Start|Take|Ready) '),
+            findRichText: true,
+          ),
+        );
+        final bottom = tester.getBottomLeft(viewport).dy;
+        // Finish a partial row when the title still fits below the app bar.
+        final offset = rows
+            .evaluate()
+            .map((text) {
+              RenderBox? row;
+              text.visitAncestorElements((ancestor) {
+                if (ancestor.widget is! ColoredBox) return true;
+                row = ancestor.findRenderObject()! as RenderBox;
+                return false;
+              });
+              final box = row!;
+              return box.localToGlobal(box.size.bottomLeft(Offset.zero)).dy -
+                  bottom;
+            })
+            .firstWhere((offset) => offset >= 0, orElse: () => 0);
+        if (offset > 0 && offset <= 20) {
+          await scrollTo(offset);
+        } else if (!wide && deviceName != 'ios-6.5') {
+          // The entire row cannot fit here, but this clears the duration
+          // label while retaining the space above the meal title.
+          await scrollTo(15);
         }
+        final upcoming = find.text(next, findRichText: true);
+        expect(upcoming, findsOneWidget);
+        expect(tester.getBottomLeft(upcoming).dy, lessThan(bottom));
       case '04-add-dish':
         if (wide) await showChart();
         await tester.tap(

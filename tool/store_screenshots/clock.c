@@ -1,5 +1,5 @@
-// Linux wall clock for the Flutter tester. Leave monotonic timers, the Flutter
-// CLI and the rest of the machine on their normal clocks.
+// Supply the Flutter tester's Dart wall time through gettimeofday. Leave
+// clock_gettime, the Flutter CLI and the rest of the machine on real time.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdlib.h>
@@ -20,16 +20,6 @@ __attribute__((constructor)) static void read_capture_time(void) {
     if (name && strcmp(name + 1, "flutter_tester") == 0 && stamp) {
         frozen = (time_t)strtoll(stamp, NULL, 10);
     }
-}
-
-int clock_gettime(clockid_t clock, struct timespec *result) {
-    if (frozen && clock == CLOCK_REALTIME) {
-        *result = (struct timespec){.tv_sec = frozen, .tv_nsec = 0};
-        return 0;
-    }
-    int (*real_clock)(clockid_t, struct timespec *) =
-        dlsym(RTLD_NEXT, "clock_gettime");
-    return real_clock(clock, result);
 }
 
 int gettimeofday(struct timeval *result, void *zone) {

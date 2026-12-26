@@ -14,7 +14,7 @@ Flutter dependencies on a fresh checkout and runs the compositor with Python
 - `capture_test.dart` pumps Simmer with a saved book, loads the production
   fonts and artwork, and navigates via the app's own controls. A plain
   `flutter test` discovers tests under `test/` and skips this harness.
-- `clock.c` freezes the tester's wall clock at 4:02 PM or 4:48:18 PM on the
+- `clock.c` freezes the tester's wall clock at 3:47 PM or 4:58:18 PM on the
   same Sunday. The live capture loads the book with timers already running.
   The status clock comes from the same timestamp the app reads.
 - `compose.py` places the Flutter images into the four device layouts. It

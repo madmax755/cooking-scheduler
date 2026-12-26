@@ -17,10 +17,12 @@ capture() {
   LD_PRELOAD="$work/clock.so${LD_PRELOAD:+:$LD_PRELOAD}" \
     SIMMER_CAPTURE_RUNNING="$1" \
     SIMMER_CAPTURE_EPOCH="$(date -u -d "$2" +%s)" \
-    flutter test --no-pub --concurrency=1 --reporter=expanded "$tool/capture_test.dart"
+    timeout --kill-after=5s 90s flutter test --no-pub --concurrency=1 --reporter=expanded "$tool/capture_test.dart"
 }
 
-capture 0 '2026-11-22 16:02:00'
-capture 1 '2026-11-22 16:48:18'
+capture 0 '2026-11-22 15:47:00'
+capture 1 '2026-11-22 16:58:18'
 uv run --no-project --python 3.12 --with 'Pillow==12.0.0' \
-  python "$tool/compose.py" "$SIMMER_CAPTURE_DIR" "$PWD/store/screenshots"
+  python "$tool/compose.py" "$SIMMER_CAPTURE_DIR" "$work/rendered"
+mkdir -p "$PWD/store/screenshots"
+cp -R "$work/rendered/." "$PWD/store/screenshots/"
