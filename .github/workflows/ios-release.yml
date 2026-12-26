@@ -1,0 +1,80 @@
+name: iOS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag (vX.Y.Z). Leave blank to use pubspec.yaml.
+        type: string
+      build_ref:
+        description: Optional commit or branch for an artifact-only build
+        type: string
+      publish:
+        description: Attach unsigned IPA to the existing GitHub Release for this tag
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simmer-ios-release
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: iOS (unsigned IPA)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check release tag
+        env:
+          TAG: ${{ inputs.tag }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$PUBLISH" == true || -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Expected vX.Y.Z tag"; exit 1; }
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.publish && format('refs/tags/{0}', inputs.tag) || inputs.build_ref || inputs.tag || 'main' }}
+          persist-credentials: false
+      - name: Work out version
+        id: version
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: tool/ci_version.sh
+      - uses: ./.github/actions/flutter
+      - name: Build iOS and package unsigned IPA
+        env:
+          VERSION: ${{ steps.version.outputs.build_name }}
+          NUMBER: ${{ steps.version.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          flutter build ios --no-pub --release --no-codesign \
+            --build-name="$VERSION" --build-number="$((2000 + NUMBER))"
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry "simmer-$VERSION-ios-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simmer-ios-unsigned
+          path: simmer-*-ios-unsigned.ipa
+          if-no-files-found: error
+
+  attach:
+    name: Attach IPA to GitHub Release
+    needs: ios
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simmer-ios-unsigned
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" simmer-*-ios-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber

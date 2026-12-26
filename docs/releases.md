@@ -1,0 +1,43 @@
+# Simmer release checklist
+
+Both Android and iOS use `com.maxkendall.simmer`. Confirm that you want this identifier and that it is available before creating store records. Changing it later can break the upgrade path.
+
+## 1. Try the app without store accounts
+
+- [ ] Open [Build](https://github.com/madmax755/cooking-scheduler/actions/workflows/ios.yml), select **Run workflow**, choose the platforms and leave **publish** and **stores** off.
+- [ ] Download the Android APK from the **simmer-android** workflow artifact. Install it on a test phone. The AAB in this build is for build verification. The runner uses a temporary debug key, which can change between runs.
+- [ ] For iOS, open the separate [iOS release run](https://github.com/madmax755/cooking-scheduler/actions/workflows/ios-release.yml). Its IPA is unsigned and needs signing before installation. For direct device testing use Xcode with a development team or a sideloading tool.
+- [ ] In Settings, test a notification. Add a one-minute stovetop dish with one minute of rest. Choose **Serve at → Start now**, grant permissions, acknowledge the first step and lock your phone. Confirm an alert when cooking ends and another at serving time.
+- [ ] Start a second meal, stop timers and confirm the cancelled alerts stay silent. Reopen the app and check your saved meal.
+
+## 2. Set up Android publishing
+
+Add values to [GitHub Actions repository secrets](https://github.com/madmax755/cooking-scheduler/settings/secrets/actions). Keep the original credentials and a backup outside Git. The four Android signing values are required for any published Android build.
+
+- [ ] Create and securely back up an upload keystore for Simmer. One example using the JDK is `keytool -genkeypair -keystore ~/simmer-upload.jks -storetype JKS -alias simmer -keyalg RSA -keysize 3072 -validity 10000`. Enter the passwords interactively.
+- [ ] Set `ANDROID_KEYSTORE_BASE64` to the base64-encoded file, `ANDROID_KEYSTORE_PASSWORD` to the store password, `ANDROID_KEY_ALIAS` to the key alias and `ANDROID_KEY_PASSWORD` to the key password.
+- [ ] For Google Play, create the app in [Play Console](https://play.google.com/console/). Complete the account and app setup. Run **Build** with **android**, **publish** on and **stores** off when ready to post a public GitHub release. Use the signed AAB to set up the first internal test in Play Console.
+- [ ] To automate subsequent internal uploads, give a dedicated service account access to this app's testing track and add the raw JSON key as `PLAY_SERVICE_ACCOUNT_JSON`. Configure internal testers in Play Console.
+
+## 3. Set up iOS and TestFlight
+
+- [ ] Register the bundle ID under [Apple Developer identifiers](https://developer.apple.com/account/resources/identifiers/list) and create its app record in [App Store Connect](https://appstoreconnect.apple.com/apps).
+- [ ] Set `APPLE_TEAM_ID`. Create an App Store Connect team API key with the required app and signing permissions. Set `APP_STORE_CONNECT_API_KEY_BASE64` to the base64-encoded .p8 file, `APP_STORE_CONNECT_KEY_ID` to the key ID and `APP_STORE_CONNECT_ISSUER_ID` to the issuer ID.
+- [ ] For a signing-only rehearsal, supply all three of `IOS_DISTRIBUTION_P12_BASE64`, `IOS_DISTRIBUTION_P12_PASSWORD` and `IOS_PROVISIONING_PROFILE_BASE64`. The certificate and App Store profile must match the team and bundle ID. Run [iOS TestFlight](https://github.com/madmax755/cooking-scheduler/actions/workflows/ios-testflight.yml) with **upload** off.
+- [ ] If all three optional secrets are absent and **upload** is on, the signing helper requests a temporary distribution certificate and profile from Apple and attempts to remove only those resources at the end. The team needs available certificate capacity. If the job is interrupted, check the signing cleanup logs.
+- [ ] Enable **upload** only when ready for TestFlight. Check the [build status workflow](https://github.com/madmax755/cooking-scheduler/actions/workflows/asc-build-status.yml) if processing is delayed. Complete any requested compliance details and add testers in App Store Connect.
+
+## 4. Release a version
+
+**Tests** runs analysis and Flutter tests on pull requests and code pushes. Only use trusted commits for jobs with signing credentials. Changes to the default branch should go through a pull request.
+
+**Build** accepts an explicit `vX.Y.Z` tag or computes a patch, minor or major bump from the latest version tag, falling back to the version in `pubspec.yaml`. Minor and patch components run from 0 to 99. The store build number is `2000 + X*10000 + Y*100 + Z`. Use a fresh version for each store upload.
+
+| Trigger | Result |
+| --- | --- |
+| Manual, publish off | Workflow artifacts only |
+| Manual, publish on | Public GitHub release and the selected assets, replacing same-named files |
+| Manual, publish and stores on | Also requests Play internal and TestFlight uploads for selected platforms with configured credentials |
+| Publish a GitHub release with a version tag | Builds Android and unsigned iOS assets for that tag. Store uploads remain off |
+
+The iOS builds run separately. Check their own results even when the parent **Build** job succeeds. A missing store credential can skip an upload. Verify each store's status before inviting testers. These workflows do not submit a production store release.
