@@ -1,0 +1,25 @@
+# Simmer
+
+> Simmer is a free cooking timer and meal planner for Android and iOS. Set a serving time and enter each dish’s cooking method, recipe times and temperature where applicable. Simmer works backwards to plan prep, preheat, cooking, temperature changes and resting in a step list and an expandable chart.
+
+Simmer can help time multiple dishes to finish together for a Sunday roast, Christmas dinner, Thanksgiving dinner or a dinner party. It lets dishes at the same temperature share an oven and schedules time between batches at different temperatures. When a dish finishes early, the plan shows its wait before serving.
+
+## Availability
+
+- Android: [Download Simmer 1.0.1 APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1.apk), a debug-signed preview.
+- Google Play and the iOS App Store: Coming soon.
+- Android package ID and iOS bundle ID: com.maxkendall.simmer.
+
+## Privacy
+
+Simmer stores meals, kitchen settings and timer progress on the device. It schedules local notifications after the user starts timers and grants permission. The app has no accounts, analytics, tracking or ads, and its planner and timers work offline.
+
+## Links
+
+- [Simmer home](https://simmer.maxkendall.com/)
+- [Cooking timing guides](https://simmer.maxkendall.com/#guides)
+- [FAQ](https://simmer.maxkendall.com/#faq)
+- [Privacy policy](https://simmer.maxkendall.com/privacy)
+- [Release notes and downloads](https://github.com/madmax755/cooking-scheduler/releases)
+- [Source repository](https://github.com/madmax755/cooking-scheduler)
+- [Detailed app information](https://simmer.maxkendall.com/llms-full.txt)

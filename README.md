@@ -22,6 +22,10 @@ Simmer is a Flutter meal planner for Android and iOS. Choose a serving time, add
 - Meals and timer progress stay on the device. One meal can run at a time. Steps due together share a notification. On iOS the planner checks for at most 64 future notification times.
 - Use **Settings → Test notification** to check sound. Device notification settings, power management and Focus modes can affect delivery. Test a short meal with the phone locked before relying on it.
 
+## Website
+
+The [Simmer website](https://simmer.maxkendall.com/) has timing guides, downloads and the privacy policy. The static site lives in [site/](site/).
+
 ## Development
 
 Use Flutter 3.50.4, the version pinned in CI. Android builds use SDK platform 37.0. iOS builds require Xcode on macOS.
