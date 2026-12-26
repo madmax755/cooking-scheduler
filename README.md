@@ -61,7 +61,7 @@ Simmer has no account, analytics, tracking or ads. Meals, settings and timer pro
 
 ## Build from source
 
-Use Flutter 3.50.4, the version pinned in CI. Android builds require SDK platform 37.0 or newer. iOS builds require Xcode on macOS.
+Use Flutter 3.50.4, the version pinned in CI. Android builds use SDK platform 37.0. iOS builds require Xcode on macOS.
 
 ```sh
 flutter pub get --enforce-lockfile
