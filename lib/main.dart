@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart' hide Step;
+
 import 'alerts.dart';
 import 'book.dart';
 import 'design.dart';
@@ -243,20 +245,22 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       await chooseTime();
       return;
     }
-    final deadline = immediate
-        ? DateTime.now().add(Duration(minutes: plan.minutes))
-        : meal.serve;
-    // Persistence and OS timers share a millisecond clock.
-    final target = meal.copyWith(
-      serve: DateTime.fromMillisecondsSinceEpoch(
-        deadline.millisecondsSinceEpoch,
-      ),
-    );
     setState(() => busy = true);
-    final result = await widget.alerts.start([
-      for (final step in plan.steps)
-        (at: at(target, step), text: instruction(step, kitchen)),
-    ], sound: kitchen.sound);
+    late final Meal target;
+    final result = await widget.alerts.start((readyAt) {
+      final deadline = immediate
+          ? readyAt.add(Duration(minutes: plan.minutes))
+          : meal.serve;
+      target = meal.copyWith(
+        serve: DateTime.fromMillisecondsSinceEpoch(
+          deadline.millisecondsSinceEpoch,
+        ),
+      );
+      return [
+        for (final step in plan.steps)
+          (at: at(target, step), text: instruction(step, kitchen)),
+      ];
+    }, sound: kitchen.sound);
     if (!mounted) return;
     setState(() => busy = false);
     if (result != null) {
@@ -316,9 +320,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               Expanded(
                 child: Text(
                   'Simmer',
-                  style: heading(
-                    wide ? 35 : 29,
-                  ).copyWith(fontWeight: FontWeight.w800),
+                  style: heading(wide ? 35 : 29)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               if (wide)
