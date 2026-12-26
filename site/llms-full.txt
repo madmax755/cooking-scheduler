@@ -1,0 +1,49 @@
+# Simmer
+
+> Simmer is a free Flutter cooking timer and meal planner for Android and iOS. It builds a cooking timeline backwards from a chosen serving time.
+
+## App to time multiple dishes to finish together
+
+Enter each dish with the prep, cook and rest times from its recipe, its cooking method and a temperature if applicable. Choose a serving date and time. Simmer calculates when each step should start or finish and shows the plan as a chronological step list and an expandable chart.
+
+Set the number of ovens and allow time for preheating and temperature changes in Settings. The planner can share an oven between dishes at the same temperature. It schedules batches around temperature changes and reports if a dish will be ready before serving. Check oven space, burners, equipment and how much simultaneous prep you can handle.
+
+Supported methods are oven, stovetop, air fryer, grill, microwave and No cook. Use No cook for prep-only dishes. Simmer uses the times you provide.
+
+## Sunday roast oven timer
+
+Simmer starts with an editable Sunday Roast example with roast chicken, roast potatoes, glazed carrots and green beans. Enter your recipe timings and set the serving time. The illustration on the home page shows potatoes and chicken sharing an oven and stovetop sides finishing near serving time. Its times are illustrative.
+
+## Christmas dinner or Thanksgiving dinner oven schedule
+
+Add the turkey and each side as a dish. Enter the recipe temperatures and the resting time for the turkey, then check the timeline for when to preheat, put trays in, change oven temperature or cook sides while the turkey rests. Review any dish that finishes early and check what physically fits.
+
+## Multi-dish dinner party
+
+Add cold dishes using No cook so their prep appears in the timeline. Include stovetop and oven dishes in the same plan. Review steps that overlap to decide what to prepare ahead or delegate.
+
+## Step notifications
+
+Tap Start timers and grant permission to schedule alerts locally on the device. Android may prompt for Alarms & reminders as well as notifications. Steps due together share a notification. One meal can run at a time. On iOS, the app checks for at most 64 distinct future notification times. Stop timers cancels pending alerts. Test sound in Settings and try a short meal with the device locked. Sound settings, Focus modes and power management can affect delivery.
+
+## Platforms and availability
+
+- Price: free.
+- Supported platforms: Android and iOS.
+- Android APK: [Download the debug-signed 1.0.1 preview](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1.apk).
+- Google Play and iOS App Store: Coming soon.
+- Android package ID and iOS bundle ID: com.maxkendall.simmer.
+
+## Privacy
+
+Meals, dish details, serving times, kitchen settings and timer progress are saved on the device with shared_preferences. The app has no account, cloud sync, analytics, tracking or ads. The planner and timers make no network requests. Alerts are scheduled by the device and do not use a push server. The developer does not collect personal data through the app. Device backups are governed by system settings. Privacy contact: max@maxkendall.com.
+
+## Links
+
+- [Official website](https://simmer.maxkendall.com/)
+- [Timing guides](https://simmer.maxkendall.com/#guides)
+- [Availability and download](https://simmer.maxkendall.com/#download)
+- [FAQ](https://simmer.maxkendall.com/#faq)
+- [Privacy policy](https://simmer.maxkendall.com/privacy)
+- [GitHub Releases](https://github.com/madmax755/cooking-scheduler/releases)
+- [Source repository](https://github.com/madmax755/cooking-scheduler)
