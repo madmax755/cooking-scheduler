@@ -9,12 +9,10 @@ import 'package:simmer/model.dart';
 class TestAlerts extends Alerts {
   List<({DateTime at, String text})> pending = [];
   String? failure;
+  DateTime? readyAt;
   @override
-  Future<String?> start(
-    List<({DateTime at, String text})> events, {
-    required bool sound,
-  }) async {
-    if (failure == null) pending = events;
+  Future<String?> start(TimerEvents events, {required bool sound}) async {
+    if (failure == null) pending = events(readyAt ?? DateTime.now());
     return failure;
   }
 
@@ -119,9 +117,15 @@ void main() {
     await tap(tester, 'Add dish');
     expect(book.meal.dishes.single.method, Method.stovetop);
     await tap(tester, 'Serve at');
+    final afterPrompts = DateTime.fromMillisecondsSinceEpoch(
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    alerts.readyAt = afterPrompts;
     await tester.tap(find.textContaining('Start now'));
     await tester.pumpAndSettle();
     expect(book.running, isTrue);
+    expect(alerts.pending.first.at, afterPrompts);
+    expect(book.meal.serve, afterPrompts.add(const Duration(minutes: 30)));
     await tap(tester, 'Got it');
     expect(book.dismissed, isPositive);
   });

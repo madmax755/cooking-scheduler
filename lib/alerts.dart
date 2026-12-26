@@ -2,6 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+/// Resolve relative times only once the user has finished the permission prompts.
+typedef TimerEvents = List<({DateTime at, String text})> Function(
+  DateTime readyAt,
+);
+
 /// Native timers for the one active meal. Opening the planner never requests
 /// permissions or changes timers that are already scheduled on the device.
 class Alerts {
@@ -123,23 +128,23 @@ class Alerts {
     }
   }
 
-  Future<String?> start(
-    List<({DateTime at, String text})> events, {
-    required bool sound,
-  }) async {
-    // One notification per instant avoids simultaneous sounds and keeps all
-    // steps due together visible when the phone is locked.
-    final grouped = <DateTime, List<String>>{};
-    for (final event in events) {
-      (grouped[event.at.toUtc()] ??= []).add(event.text);
-    }
-
+  Future<String?> start(TimerEvents events, {required bool sound}) async {
     try {
       final error = await _permissions(sound: sound, schedule: true);
       if (error != null) return error;
 
-      // Steps that elapsed during permission prompts appear in the app.
-      final now = DateTime.now();
+      final now = DateTime.fromMillisecondsSinceEpoch(
+        DateTime.now().millisecondsSinceEpoch,
+      );
+      // One notification per instant avoids simultaneous sounds and keeps all
+      // steps due together visible when the phone is locked.
+      final grouped = <DateTime, List<String>>{};
+      for (final event in events(now)) {
+        if (event.at.isBefore(now)) {
+          return 'The first step has passed. Choose a later serving time or start now.';
+        }
+        (grouped[event.at.toUtc()] ??= []).add(event.text);
+      }
       final times = grouped.keys.where((at) => at.isAfter(now)).toList()
         ..sort();
       if (times.isEmpty) return 'Choose a later serving time to start timers.';
