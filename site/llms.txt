@@ -6,7 +6,7 @@ Simmer can help time multiple dishes to finish together for a Sunday roast, Chri
 
 ## Availability
 
-- Android: [Download Simmer 1.0.1 APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1.apk), a debug-signed preview.
+- Android: [Download Simmer 1.0.1 APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk), the release-signed Android APK.
 - Google Play and the iOS App Store: Coming soon.
 - Android package ID and iOS bundle ID: com.maxkendall.simmer.
 

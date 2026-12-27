@@ -30,7 +30,7 @@ Tap Start timers and grant permission to schedule alerts locally on the device. 
 
 - Price: free.
 - Supported platforms: Android and iOS.
-- Android APK: [Download the debug-signed 1.0.1 preview](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1.apk).
+- Android APK: [Download the release-signed 1.0.1 Android APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk).
 - Google Play and iOS App Store: Coming soon.
 - Android package ID and iOS bundle ID: com.maxkendall.simmer.
 
