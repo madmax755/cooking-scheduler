@@ -37,7 +37,7 @@ Pick a serving time and add your dishes. Simmer works backwards to build a step-
 ## Get Simmer
 
 - [Simmer website](https://simmer.maxkendall.com)
-- [Android APK on GitHub Releases](https://github.com/madmax755/cooking-scheduler/releases), v1.0.1 preview
+- [Release-signed Android APK (v1.0.1)](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk) on [GitHub Releases](https://github.com/madmax755/cooking-scheduler/releases)
 - **Google Play** · Coming soon
 - **App Store (iOS)** · Coming soon
 
