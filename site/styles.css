@@ -315,7 +315,85 @@ nav a:hover { text-decoration: underline; }
 .guide-roast { background: #f2ddc4; }
 .guide-holiday { background: #ece3cb; }
 .guide-party { background: #e5e9d9; }
+.guide-schedule { display: grid; place-items: center; background: #eee2db; }
 .guide-copy { padding: 1.15rem 1.3rem 1.4rem; }
+.guide-copy h3 a { text-decoration-thickness: .065em; }
+.home-guides { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.guide-chart {
+  display: grid;
+  width: 75%;
+  padding: .5rem .7rem;
+  border: 1px solid var(--rule);
+  border-radius: .55rem;
+  background: #fffdf7;
+  box-shadow: 0 5px 12px #733e2014;
+}
+.guide-chart .plot-track { min-height: 1.35rem; }
+.guide-chart .bar { height: .6rem; }
+
+.guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.guide-hero h1 {
+  margin-block: .85rem 1.15rem;
+  font-size: clamp(2.7rem, 6.4vw, 5.2rem);
+  letter-spacing: -.05em;
+}
+.guide-hero .hero-lede { max-width: 38rem; }
+.guide-back { font-size: .88rem; }
+.guide-hero .guide-image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 1.25rem;
+}
+.guide-hero .guide-image img { padding: clamp(.5rem, 2vw, 1.5rem); }
+.guide-hero .preview { padding-bottom: clamp(1.1rem, 3vw, 2.45rem); }
+.guide-hero .timeline-heading { padding-bottom: .75rem; }
+.guide-hero .timeline-heading p { color: var(--green); font-weight: 750; }
+
+.guide-contents { border-block: 1px solid var(--rule); background: #f2ebdd; }
+.guide-contents .container { padding-block: .6rem; }
+.guide-body { max-width: 48rem; }
+.guide-body section + section { margin-top: clamp(2rem, 5vw, 3.25rem); }
+.guide-body h2, .guide-related h2, .guide-cta h2 {
+  font-size: clamp(1.75rem, 4vw, 2.7rem);
+  letter-spacing: -.035em;
+}
+.guide-body p + p, .guide-body h2 + p { margin-top: .8rem; }
+.guide-body ul, .guide-body ol { margin-block: .8rem 0; padding-left: 1.35rem; }
+.guide-body li + li { margin-top: .4rem; }
+.guide-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-spacing: 0;
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  background: #fffcf6;
+  text-align: left;
+}
+.guide-table th, .guide-table td {
+  padding: .7rem clamp(.65rem, 2.5vw, 1.2rem);
+  vertical-align: top;
+}
+.guide-table thead th { background: #f2ebdd; }
+.guide-table thead th:first-child { border-top-left-radius: .8rem; }
+.guide-table thead th:last-child { border-top-right-radius: .8rem; }
+.guide-table tbody th, .guide-table tbody td { border-top: 1px solid var(--rule); }
+.guide-table tbody th { width: 1%; color: var(--green); font-variant-numeric: tabular-nums; }
+.guide-table time { white-space: nowrap; }
+.guide-table + p { margin-top: 1rem; }
+.guide-faq { border-top: 1px solid var(--rule); }
+.guide-related { border-top: 1px solid var(--rule); }
+.guide-related .guide-card { display: block; }
+.guide-cta { padding-block: clamp(2rem, 4vw, 3.5rem); }
+.guide-cta .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+.guide-cta h2 { margin: 0; }
 
 .download { background: var(--green); color: #fff8ec; }
 .download-inner, .faq {
@@ -327,6 +405,7 @@ nav a:hover { text-decoration: underline; }
 .download-inner { align-items: center; }
 .download .kicker { color: #f4bd9a; }
 .download h2 + p { margin-block: .9rem 1.25rem; max-width: 30rem; color: #f0e7d9; }
+.guide-cta h2 + p { margin-block: .55rem 0; }
 .release-link { display: block; width: fit-content; margin-top: .85rem; font-size: .91rem; }
 .release-link:hover { color: #f4bd9a; }
 
@@ -389,15 +468,17 @@ nav a:hover { text-decoration: underline; }
 @media (max-width: 900px) {
   .hero { gap: 1.6rem; }
   .timeline-plot { --label-width: 5.8rem; }
+  .home-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
-  .hero, .download-inner, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hero, .guide-hero, .download-inner, .faq { grid-template-columns: minmax(0, 1fr); }
   .hero { max-width: 35rem; gap: 2rem; }
   .hero h1 { font-size: clamp(3.4rem, 11vw, 5.1rem); }
   .feature-grid, .guide-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .guide-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
   .guide-image { aspect-ratio: auto; }
+  .guide-hero .guide-image { aspect-ratio: 2 / 1; }
 }
 
 @media (max-width: 530px) {

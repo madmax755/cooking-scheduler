@@ -1,6 +1,6 @@
 # Simmer
 
-> Simmer is a free Flutter cooking timer and meal planner for Android and iOS. It builds a cooking timeline backwards from a chosen serving time.
+> Simmer is Max Kendall’s free Flutter cooking timer and meal planner for Android and iOS. It builds a cooking timeline backwards from a chosen serving time.
 
 ## App to time multiple dishes to finish together
 
@@ -8,19 +8,37 @@ Enter each dish with the prep, cook and rest times from its recipe, its cooking 
 
 Set the number of ovens and allow time for preheating and temperature changes in Settings. The planner can share an oven between dishes at the same temperature. It schedules batches around temperature changes and reports if a dish will be ready before serving. Check oven space, burners, equipment and how much simultaneous prep you can handle.
 
-Supported methods are oven, stovetop, air fryer, grill, microwave and No cook. Use No cook for prep-only dishes. Simmer uses the times you provide.
+Supported methods are oven, stovetop (hob), air fryer, grill, microwave and No cook. Use No cook for prep-only dishes. Simmer uses the times you provide.
 
-## Sunday roast oven timer
+## Multi-dish cooking timer
 
-Simmer starts with an editable Sunday Roast example with roast chicken, roast potatoes, glazed carrots and green beans. Enter your recipe timings and set the serving time. The illustration on the home page shows potatoes and chicken sharing an oven and stovetop sides finishing near serving time. Its times are illustrative.
+List every dish, including sauces and cold sides. Work backwards from serving to schedule each dish’s prep, cooking and resting. Review both oven capacity and hands-on tasks. Move a prep job earlier if it clashes with another job, or ask someone to do it.
 
-## Christmas dinner or Thanksgiving dinner oven schedule
+For an example 7 pm dinner, preheat at 6:10 pm and put in the roast vegetables at 6:25 pm. Add the halloumi at 6:45 pm if it uses the same temperature and both trays fit. Start the peas and dress the salad at 6:55 pm. Follow your own recipes when setting durations and temperatures.
 
-Add the turkey and each side as a dish. Enter the recipe temperatures and the resting time for the turkey, then check the timeline for when to preheat, put trays in, change oven temperature or cook sides while the turkey rests. Review any dish that finishes early and check what physically fits.
+- [Multi-dish cooking timer guide](https://simmer.maxkendall.com/multi-dish-cooking-timer)
 
-## Multi-dish dinner party
+## Sunday roast timeline
 
-Add cold dishes using No cook so their prep appears in the timeline. Include stovetop and oven dishes in the same plan. Review steps that overlap to decide what to prepare ahead or delegate.
+Simmer starts with an editable Sunday Roast example with roast chicken, roast potatoes, glazed carrots and green beans. For a 6:30 pm dinner, the example preheats the oven at 4:45 pm, puts the chicken in at 5 pm and adds the potatoes at 5:35 pm. Start the carrots at 6:10 pm, take the cooked chicken out to rest at 6:15 pm and start the beans at 6:20 pm. The times are illustrative. Enter your own recipe timings and check that the chicken is cooked through before resting.
+
+- [Sunday roast timeline guide](https://simmer.maxkendall.com/sunday-roast-timeline)
+
+## Christmas dinner timeline
+
+Plan backwards from serving. Calculate when to start the turkey from its cooking instructions, reserving the time it needs to rest. Note the oven temperature and duration for each tray, test whether the trays fit and make time for the oven to reach the next temperature. Schedule potatoes and stuffing for the turkey’s resting window if the recipes fit, and leave time for hob sides, gravy and carving.
+
+For an example 2 pm lunch, the cooked turkey comes out at 1:15 pm. In a one-oven plan with a 10-minute temperature change, the potatoes go in at 1:25 pm and the stuffing at 1:30 pm. Start longer-cooking vegetables at about 1:40 pm and finish gravy and quick greens in the last 10 minutes. If the turkey takes longer to cook, shift the sides and serving time accordingly. Use the actual recipe and oven timings.
+
+- [Christmas dinner timeline guide](https://simmer.maxkendall.com/christmas-dinner-timeline)
+
+## Oven scheduling from serving time
+
+Subtract resting time from serving time to get the time the dish comes out. Subtract cook time to find when it goes in. Count back separately for prep and preheating, since they can happen together. When two dishes need different temperatures and the same oven, move one dish earlier and allow for the oven to change temperature before the next tray goes in. Choose an earlier slot for a dish that suits waiting before serving.
+
+For a 6:30 pm meal with vegetables that roast for 35 minutes, they go in at 5:55 pm. With a 10-minute temperature change and a savoury tart that bakes for 45 minutes, the tart goes in at 5 pm and comes out at 5:45 pm. It finishes a 15-minute rest at 6 pm and waits another 30 minutes for serving. In Simmer, set a serving time to calculate the start, or select Start now under Serve at to start the plan and calculate when you will serve.
+
+- [Oven scheduling guide](https://simmer.maxkendall.com/oven-scheduling)
 
 ## Step notifications
 
@@ -31,7 +49,7 @@ Tap Start timers and grant permission to schedule alerts locally on the device. 
 - Price: free.
 - Supported platforms: Android and iOS.
 - Android APK: [Download the release-signed 1.0.1 Android APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk).
-- Google Play and iOS App Store: Coming soon.
+- Google Play is in closed testing and the iOS app is awaiting App Store review.
 - Android package ID and iOS bundle ID: com.maxkendall.simmer.
 
 ## Privacy

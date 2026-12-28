@@ -1,13 +1,20 @@
 # Simmer
 
-> Simmer is a free cooking timer and meal planner for Android and iOS. Set a serving time and enter each dish’s cooking method, recipe times and temperature where applicable. Simmer works backwards to plan prep, preheat, cooking, temperature changes and resting in a step list and an expandable chart.
+> Simmer is Max Kendall’s free cooking timer and meal planner for Android and iOS. Set a serving time and enter each dish’s cooking method, recipe times and temperature where applicable. Simmer works backwards to plan prep, preheating, cooking, temperature changes and resting in a step list and an expandable chart.
 
 Simmer can help time multiple dishes to finish together for a Sunday roast, Christmas dinner, Thanksgiving dinner or a dinner party. It lets dishes at the same temperature share an oven and schedules time between batches at different temperatures. When a dish finishes early, the plan shows its wait before serving.
+
+## Timing guides
+
+- [Multi-dish cooking timer with a worked 7 pm example](https://simmer.maxkendall.com/multi-dish-cooking-timer)
+- [Sunday roast timeline for a 6:30 pm dinner](https://simmer.maxkendall.com/sunday-roast-timeline)
+- [One-oven Christmas dinner timeline for 2 pm](https://simmer.maxkendall.com/christmas-dinner-timeline)
+- [Oven scheduling from serving time](https://simmer.maxkendall.com/oven-scheduling)
 
 ## Availability
 
 - Android: [Download Simmer 1.0.1 APK](https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk), the release-signed Android APK.
-- Google Play and the iOS App Store: Coming soon.
+- Google Play is in closed testing and the iOS app is awaiting App Store review.
 - Android package ID and iOS bundle ID: com.maxkendall.simmer.
 
 ## Privacy
@@ -17,7 +24,6 @@ Simmer stores meals, kitchen settings and timer progress on the device. It sched
 ## Links
 
 - [Simmer home](https://simmer.maxkendall.com/)
-- [Cooking timing guides](https://simmer.maxkendall.com/#guides)
 - [FAQ](https://simmer.maxkendall.com/#faq)
 - [Privacy policy](https://simmer.maxkendall.com/privacy)
 - [Release notes and downloads](https://github.com/madmax755/cooking-scheduler/releases)
