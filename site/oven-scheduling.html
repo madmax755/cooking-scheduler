@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oven scheduling from serving time | Simmer</title>
+  <meta name="description" content="Learn to plan oven cooking backwards from serving time, subtract cooking and resting time, and fit two temperatures into one oven.">
+  <link rel="canonical" href="https://simmer.maxkendall.com/oven-scheduling">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#fbf7ee">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Simmer">
+  <meta property="og:url" content="https://simmer.maxkendall.com/oven-scheduling">
+  <meta property="og:title" content="Oven scheduling from serving time | Simmer">
+  <meta property="og:description" content="Learn to plan oven cooking backwards from serving time, subtract cooking and resting time, and fit two temperatures into one oven.">
+  <meta property="og:image" content="https://simmer.maxkendall.com/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Simmer, a cooking timer for the whole meal, alongside an illustrated Sunday roast timeline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Oven scheduling from serving time | Simmer">
+  <meta name="twitter:description" content="Learn to plan oven cooking backwards from serving time, subtract cooking and resting time, and fit two temperatures into one oven.">
+  <meta name="twitter:image" content="https://simmer.maxkendall.com/og.png">
+  <meta name="twitter:image:alt" content="Simmer, a cooking timer for the whole meal, alongside an illustrated Sunday roast timeline.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://simmer.maxkendall.com/oven-scheduling#faq",
+    "url": "https://simmer.maxkendall.com/oven-scheduling",
+    "inLanguage": "en-GB",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does preheating count as cooking time?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Schedule preheating as a separate step when a recipe calls for a preheated oven. Its cooking time starts when the dish goes into the oven at the required temperature."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can prep overlap with oven preheating?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both need to be finished by the time the dish goes in. Work backwards from that time separately for prep and preheating, then start whichever takes longer first."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if I want to start cooking now?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In Simmer, open Serve at and choose Start now. The app starts the plan from the current time and calculates the serving time from the length of the timeline."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Simmer home"><img src="/favicon.svg" width="35" height="35" alt="">Simmer</a>
+      <a class="button button-small button-outline" href="/#download">Get Simmer</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <header class="container guide-hero">
+      <div>
+        <a class="text-link guide-back" href="/#guides"><span aria-hidden="true">←</span> Timing guides</a>
+        <h1>Oven scheduling from serving time</h1>
+        <p class="hero-lede">Work out when each dish needs to come out first. Then count back through its cooking and prep time and check when the oven needs to be hot. This gives you a start time for each job.</p>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <div class="timeline-card">
+          <div class="timeline-heading"><p>One oven</p><p class="serve-time">Serve at <strong>6:30 pm</strong></p></div>
+          <div class="timeline-plot">
+            <div class="plot-axis"><span>4:45</span><span>5:20</span><span>5:55</span><span>6:30</span></div>
+            <div class="plot-row">
+              <span class="plot-label">Oven</span>
+              <span class="plot-track"><span class="bar heat" style="--start: 0%; --end: 14.286%"></span><span class="bar heat" style="--start: 57.143%; --end: 66.667%"></span></span>
+            </div>
+            <div class="plot-row">
+              <span class="plot-label">Savoury tart</span>
+              <span class="plot-track"><span class="bar cook" style="--start: 14.286%; --end: 57.143%"></span><span class="bar rest" style="--start: 57.143%; --end: 71.429%"></span></span>
+            </div>
+            <div class="plot-row">
+              <span class="plot-label">Roast veg</span>
+              <span class="plot-track"><span class="bar cook" style="--start: 66.667%; --end: 100%"></span></span>
+            </div>
+          </div>
+          <ul class="plot-legend">
+            <li><span class="heat"></span> Heat oven</li>
+            <li><span class="cook"></span> Cook</li>
+            <li><span class="rest"></span> Rest</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="guide-contents">
+      <nav class="container" aria-label="On this page">
+        <a href="#work-backwards">Work backwards</a>
+        <a href="#one-oven">One-oven example</a>
+        <a href="#simmer">Use Simmer</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+
+    <div class="container section-pad guide-body">
+      <section aria-labelledby="work-backwards">
+        <h2 id="work-backwards">How to work backwards from serving time</h2>
+        <ol>
+          <li><strong>Find the finish time.</strong> Subtract the rest time from serving time. A dish that needs 20 minutes to rest before a 6:30 pm meal should come out by 6:10 pm.</li>
+          <li><strong>Find the time it goes in.</strong> Subtract the cooking time from the finish time. If the dish takes 50 minutes, put it in at 5:20 pm.</li>
+          <li><strong>Schedule prep and preheating.</strong> If the oven needs 15 minutes, turn it on at 5:05 pm. Start prepping at 5:00 pm if the dish needs 20 minutes of preparation. These jobs can overlap.</li>
+          <li><strong>Repeat for the rest of the menu.</strong> If two dishes need the oven at the same time and at different temperatures, move one earlier and allow time for the oven to reach the next setting.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="one-oven">
+        <h2 id="one-oven">Example schedule for two oven temperatures</h2>
+        <p>For a 6:30 pm dinner, suppose the vegetables need 35 minutes at a higher temperature than a savoury tart. The tart needs 45 minutes in the oven and 15 minutes to rest. Give the oven 15 minutes to preheat and 10 minutes to heat up between batches.</p>
+        <table class="guide-table" aria-labelledby="one-oven">
+          <thead>
+            <tr><th scope="col">Time</th><th scope="col">What to do</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><time datetime="16:45">4:45 pm</time></th><td>Preheat the oven to the tart’s temperature.</td></tr>
+            <tr><th scope="row"><time datetime="17:00">5:00 pm</time></th><td>Put in the tart.</td></tr>
+            <tr><th scope="row"><time datetime="17:45">5:45 pm</time></th><td>Take the tart out to rest and set the oven to the vegetables’ temperature.</td></tr>
+            <tr><th scope="row"><time datetime="17:55">5:55 pm</time></th><td>Put in the vegetables once the oven is ready.</td></tr>
+            <tr><th scope="row"><time datetime="18:00">6:00 pm</time></th><td>The tart finishes resting and will wait 30 minutes for serving.</td></tr>
+            <tr><th scope="row"><time datetime="18:30">6:30 pm</time></th><td>Take the vegetables out and serve.</td></tr>
+          </tbody>
+        </table>
+        <p>Pick the earlier slot for a dish that suits a wait. If both need serving straight away, check whether your recipes can share an oven temperature or whether one dish could use another appliance.</p>
+      </section>
+
+      <section aria-labelledby="simmer">
+        <h2 id="simmer">How Simmer schedules oven dishes</h2>
+        <p>Set your oven count, preheat time and time for temperature changes. Simmer can overlap dishes that use the same temperature and schedules changes between batches. If a dish finishes early after its rest, the plan shows the wait until serving.</p>
+        <p>Check shelf space and hands-on overlaps yourself. For a full meal that also uses the hob, see the <a href="/multi-dish-cooking-timer">multi-dish cooking timer guide</a>.</p>
+      </section>
+    </div>
+
+    <section class="container section-pad faq guide-faq" id="faq" aria-labelledby="faq-title">
+      <div>
+        <h2 id="faq-title">Common questions</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Does preheating count as cooking time?</summary>
+          <p>Schedule preheating as a separate step when a recipe calls for a preheated oven. Its cooking time starts when the dish goes into the oven at the required temperature.</p>
+        </details>
+        <details>
+          <summary>Can prep overlap with oven preheating?</summary>
+          <p>Yes. Both need to be finished by the time the dish goes in. Work backwards from that time separately for prep and preheating, then start whichever takes longer first.</p>
+        </details>
+        <details>
+          <summary>What if I want to start cooking now?</summary>
+          <p>In Simmer, open Serve at and choose Start now. The app starts the plan from the current time and calculates the serving time from the length of the timeline.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="container section-pad guide-related" aria-labelledby="related-title">
+      <div class="section-intro">
+        <h2 id="related-title">Related timing guides</h2>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card guide-copy">
+          <h3><a href="/multi-dish-cooking-timer">Multi-dish cooking timer</a></h3>
+          <p>Build one timeline for oven dishes, hob sides and cold prep.</p>
+        </article>
+        <article class="guide-card guide-copy">
+          <h3><a href="/sunday-roast-timeline">Sunday roast timeline</a></h3>
+          <p>Time a roast chicken, potatoes and greens for the same serving time.</p>
+        </article>
+        <article class="guide-card guide-copy">
+          <h3><a href="/christmas-dinner-timeline">Christmas dinner timeline</a></h3>
+          <p>Make room for turkey, roast potatoes and stuffing in one oven.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="download guide-cta" aria-labelledby="download-title">
+      <div class="container">
+        <div>
+          <h2 id="download-title">Plan your meal with Simmer</h2>
+          <p>Build a timeline from your own recipes with Simmer’s free cooking timer.</p>
+        </div>
+        <a class="button button-light" href="/#download">Get Simmer <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="/" aria-label="Simmer home"><img src="/favicon.svg" width="30" height="30" alt="">Simmer</a>
+      <nav aria-label="Footer navigation">
+        <a href="/privacy">Privacy policy</a>
+        <a href="https://github.com/madmax755/cooking-scheduler">Source on GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
