@@ -134,12 +134,9 @@ nav a:hover { text-decoration: underline; }
 .button-small { min-height: 2.65rem; padding: .55rem .9rem; font-size: .9rem; }
 .button-outline { border-color: #b4a491; }
 .button-outline:hover { background: #f3eadd; }
-.button-primary { background: var(--rust); color: #fffaf3; }
-.button-primary:hover { background: #86301f; color: #fffaf3; }
 .button-light { background: #f7e8d0; color: var(--green); }
 .button-light:hover { background: #fff5e5; color: var(--green); }
-.button-primary:focus-visible { outline-color: var(--rust); }
-.button-light:focus-visible { outline-color: #f7e8d0; }
+.button-light:focus-visible, .download-actions .app-store-badge:focus-visible { outline-color: #f7e8d0; }
 
 .kicker {
   color: var(--rust);
@@ -168,18 +165,22 @@ nav a:hover { text-decoration: underline; }
 .hero h1 span { display: block; color: var(--rust); }
 .hero-lede { max-width: 29rem; font-size: clamp(1.03rem, 1.58vw, 1.26rem); color: var(--muted); }
 
-.hero-actions {
+.hero-actions, .download-actions {
   display: flex;
   gap: .75rem 1.25rem;
   align-items: center;
   flex-wrap: wrap;
-  margin-block: 1.65rem 1rem;
 }
+.hero-actions { margin-block: 1.65rem 1rem; }
+
+.app-store-badge { border-radius: .55rem; }
+.app-store-badge img { display: block; width: auto; height: max(40px, 3.2rem); }
+.app-store-badge:focus-visible { outline-color: var(--rust); }
 
 .text-link { font-weight: 750; }
 .text-link span { display: inline-block; margin-left: .2em; }
 .hero-note { color: var(--muted); font-size: .84rem; }
-.hero-note span { margin-inline: .2em; }
+.hero-note > span { margin-inline: .2em; }
 
 .preview {
   min-width: 0;
@@ -405,9 +406,9 @@ nav a:hover { text-decoration: underline; }
 .download-inner { align-items: center; }
 .download .kicker { color: #f4bd9a; }
 .download h2 + p { margin-block: .9rem 1.25rem; max-width: 30rem; color: #f0e7d9; }
+.download .text-link:hover { color: #f4bd9a; }
 .guide-cta h2 + p { margin-block: .55rem 0; }
 .release-link { display: block; width: fit-content; margin-top: .85rem; font-size: .91rem; }
-.release-link:hover { color: #f4bd9a; }
 
 .store-status {
   overflow: hidden;

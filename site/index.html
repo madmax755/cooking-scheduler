@@ -7,7 +7,7 @@
   <meta name="description" content="Time multiple dishes to finish together with Simmer, a free cooking timer that plans backwards from serving time and schedules local alerts.">
   <link rel="canonical" href="https://simmer.maxkendall.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=35c34fab384b">
   <meta name="theme-color" content="#fbf7ee">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Simmer">
@@ -41,14 +41,17 @@
         "url": "https://simmer.maxkendall.com/",
         "description": "A free cooking timer and meal planner that works backwards from serving time and schedules local cooking alerts.",
         "applicationCategory": "LifestyleApplication",
-        "operatingSystem": ["Android", "iOS"],
+        "operatingSystem": ["Android", "iOS 15.0 or later", "iPadOS 15.0 or later"],
         "isAccessibleForFree": true,
         "offers": {
           "@type": "Offer",
           "price": 0,
           "priceCurrency": "USD"
         },
-        "downloadUrl": "https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk"
+        "downloadUrl": [
+          "https://apps.apple.com/app/id6852441808",
+          "https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk"
+        ]
       },
       {
         "@type": "FAQPage",
@@ -92,7 +95,7 @@
             "name": "Is Simmer free, and where can I get it?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Simmer is free. The release-signed Android APK is available on GitHub Releases. Google Play is in closed testing and the iOS app is awaiting App Store review."
+              "text": "Simmer is free on the App Store for iPhone and iPad (iOS or iPadOS 15.0 or later). The release-signed Android APK is available on GitHub Releases. Google Play is in closed testing."
             }
           }
         ]
@@ -122,10 +125,12 @@
         <h1 id="hero-title">Dinner comes <span>together.</span></h1>
         <p class="hero-lede">Set the time you want to eat. Simmer works backwards to time every dish, from getting the oven hot to letting the roast rest.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#download">Get Simmer <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
+          <a class="app-store-badge" href="https://apps.apple.com/app/id6852441808" aria-label="Download on the App Store">
+            <img src="/images/app-store-badge.svg" width="120" height="40" alt="">
+          </a>
+          <a class="button button-outline" href="#download">Android APK <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="hero-note">Free for Android and iOS <span aria-hidden="true">·</span> <a href="#download">Android APK available</a></p>
+        <p class="hero-note">Free for iPhone, iPad and Android <span aria-hidden="true">·</span> <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a></p>
       </div>
 
       <figure class="preview" aria-labelledby="timeline-title timeline-caption">
@@ -256,14 +261,19 @@
         <div>
           <p class="kicker">Free cooking timer</p>
           <h2 id="download-title">Get Simmer</h2>
-          <p>The release-signed Android APK is available on GitHub. Open the APK on your Android phone to install it.</p>
-          <a class="button button-light" href="https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk">Download Android APK <span aria-hidden="true">↓</span></a>
+          <p>Free for iPhone and iPad on the App Store. On Android, download the release-signed APK and open it on your phone.</p>
+          <div class="download-actions">
+            <a class="app-store-badge" href="https://apps.apple.com/app/id6852441808" aria-label="Download on the App Store">
+              <img src="/images/app-store-badge.svg" width="120" height="40" alt="">
+            </a>
+            <a class="button button-light" href="https://github.com/madmax755/cooking-scheduler/releases/download/v1.0.1/Simmer-1.0.1-release.apk">Download Android APK <span aria-hidden="true">↓</span></a>
+          </div>
           <a class="text-link release-link" href="https://github.com/madmax755/cooking-scheduler/releases">View all GitHub releases <span aria-hidden="true">→</span></a>
         </div>
         <dl class="store-status">
+          <div><dt>App Store</dt><dd>iOS or iPadOS 15.0 or later</dd></div>
           <div><dt>Android</dt><dd>v1.0.1 release APK</dd></div>
           <div><dt>Google Play</dt><dd>Closed testing</dd></div>
-          <div><dt>App Store (iOS)</dt><dd>Awaiting review</dd></div>
         </dl>
       </div>
     </section>
@@ -292,7 +302,7 @@
         </details>
         <details>
           <summary>Is Simmer free, and where can I get it?</summary>
-          <p>Simmer is free. The release-signed Android APK is available on GitHub Releases. Google Play is in closed testing and the iOS app is awaiting App Store review.</p>
+          <p>Simmer is free on the <a href="https://apps.apple.com/app/id6852441808">App Store</a> for iPhone and iPad (iOS or iPadOS 15.0 or later). The release-signed Android APK is available on GitHub Releases. Google Play is in closed testing.</p>
         </details>
       </div>
     </section>
@@ -302,6 +312,7 @@
     <div class="container footer-inner">
       <a class="brand" href="/" aria-label="Simmer home"><img src="/favicon.svg" width="30" height="30" alt="">Simmer</a>
       <nav aria-label="Footer navigation">
+        <a href="https://apps.apple.com/app/id6852441808">App Store</a>
         <a href="/privacy">Privacy policy</a>
         <a href="https://github.com/madmax755/cooking-scheduler">Source on GitHub <span aria-hidden="true">↗</span></a>
       </nav>
