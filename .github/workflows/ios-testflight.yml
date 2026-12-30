@@ -153,15 +153,7 @@ jobs:
           args=(-f build/ios/ipa/*.ipa -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER")
           xcrun altool --validate-app "${args[@]}"
           xcrun altool --upload-app "${args[@]}"
-      - name: Check App Store Connect processing
-        if: inputs.upload
-        continue-on-error: true
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          BUILD_NUMBER: ${{ steps.version.outputs.ios_build_number }}
-          WAIT_SECONDS: "900"
-        run: python3 .ci-tools/tool/asc_dist_signing.py build-status
+          echo "::notice::Upload finished. Poll processing with the App Store Connect build status workflow."
       - name: Clean up signing credentials
         if: always() && steps.signing.outcome != 'skipped'
         env:

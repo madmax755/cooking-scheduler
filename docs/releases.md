@@ -25,7 +25,7 @@ Add values to [GitHub Actions repository secrets](https://github.com/madmax755/c
 - [ ] Set `APPLE_TEAM_ID`. Create an App Store Connect team API key with the required app and signing permissions. Set `APP_STORE_CONNECT_API_KEY_BASE64` to the base64-encoded .p8 file, `APP_STORE_CONNECT_KEY_ID` to the key ID and `APP_STORE_CONNECT_ISSUER_ID` to the issuer ID.
 - [ ] For a signing-only rehearsal, supply all three of `IOS_DISTRIBUTION_P12_BASE64`, `IOS_DISTRIBUTION_P12_PASSWORD` and `IOS_PROVISIONING_PROFILE_BASE64`. The certificate and App Store profile must match the team and bundle ID. Run [iOS TestFlight](https://github.com/madmax755/cooking-scheduler/actions/workflows/ios-testflight.yml) with **upload** off.
 - [ ] If all three optional secrets are absent and **upload** is on, the signing helper requests a temporary distribution certificate and profile from Apple and attempts to remove only those resources at the end. The team needs available certificate capacity. If the job is interrupted, check the signing cleanup logs.
-- [ ] Enable **upload** only when ready for TestFlight. Check the [build status workflow](https://github.com/madmax755/cooking-scheduler/actions/workflows/asc-build-status.yml) if processing is delayed. Complete any requested compliance details and add testers in App Store Connect.
+- [ ] Enable **upload** only when ready for TestFlight. The TestFlight job returns after Apple accepts the upload. Check the [build status workflow](https://github.com/madmax755/cooking-scheduler/actions/workflows/asc-build-status.yml) until processing finishes. Complete any requested compliance details and add testers in App Store Connect.
 
 ## 4. Release a version
 
