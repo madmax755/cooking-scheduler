@@ -40,4 +40,4 @@ Add values to [GitHub Actions repository secrets](https://github.com/madmax755/c
 | Manual, publish and stores on | Also requests Play internal and TestFlight uploads for selected platforms with configured credentials |
 | Publish a GitHub release with a version tag | Builds Android and unsigned iOS assets for that tag. Store uploads remain off |
 
-The iOS builds run separately. Check their own results even when the parent **Build** job succeeds. A missing store credential can skip an upload. Verify each store's status before inviting testers. These workflows do not submit a production store release.
+The iOS builds start as soon as **Build** has resolved the version, alongside the Android job. Check their own results even when the parent **Build** job succeeds. A missing store credential can skip an upload. Verify each store's status before inviting testers. These workflows do not submit a production store release.
