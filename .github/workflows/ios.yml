@@ -208,11 +208,10 @@ jobs:
 
   start-ios:
     name: Start iOS workflows
-    needs: [prepare, release]
+    needs: [prepare]
     if: >-
       !cancelled() && needs.prepare.result == 'success' &&
-      needs.prepare.outputs.ios == 'true' &&
-      (needs.release.result == 'success' || needs.prepare.outputs.publish == 'false')
+      needs.prepare.outputs.ios == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

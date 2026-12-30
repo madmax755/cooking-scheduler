@@ -77,4 +77,15 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" simmer-*-ios-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
+        run: |
+          set -euo pipefail
+          # Android publishing can still be creating the GitHub Release.
+          for _ in $(seq 1 60); do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" simmer-*-ios-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Release $TAG was not created within 10 minutes."
+          exit 1
