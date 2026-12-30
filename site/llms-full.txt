@@ -24,6 +24,20 @@ Simmer starts with an editable Sunday Roast example with roast chicken, roast po
 
 - [Sunday roast timeline guide](https://simmer.maxkendall.com/sunday-roast-timeline)
 
+## What time should I put the roast in the oven?
+
+Subtract resting time from serving time to get the planned time to take the roast out. Subtract cooking time from that to find when it goes in. For a 6:30 pm Sunday roast with 75 minutes of cooking and 15 minutes of rest, put the chicken in at 5:00 pm and plan to take it out at 6:15 pm. Cooking and resting times depend on the recipe and the size of the joint or bird.
+
+### When should I start preheating the oven?
+
+Count back from the time the roast goes in by however long your oven takes to reach the recipe temperature. In this example, start preheating at 4:45 pm to allow 15 minutes before the chicken goes in at 5:00 pm.
+
+### Can Simmer tell me when to put the roast in?
+
+Set Serve at, enter the cooking and resting times from your recipe, and set the oven preheat time in Settings. Simmer calculates when to preheat, put the roast in and take it out to rest. Add sides to see when to start them on the same timeline.
+
+- [Roast timing guide and worked Sunday roast example](https://simmer.maxkendall.com/what-time-to-put-the-roast-in)
+
 ## Christmas dinner timeline
 
 Plan backwards from serving. Calculate when to start the turkey from its cooking instructions, reserving the time it needs to rest. Note the oven temperature and duration for each tray, test whether the trays fit and make time for the oven to reach the next temperature. Schedule potatoes and stuffing for the turkey’s resting window if the recipes fit, and leave time for hob sides, gravy and carving.
