@@ -90,15 +90,6 @@ jobs:
           java-version: "21"
           cache: gradle
       - uses: ./.github/actions/flutter
-      - name: Restore Android NDK and CMake
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            /usr/local/lib/android/sdk/ndk
-            /usr/local/lib/android/sdk/cmake
-          key: android-ndk-cmake-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/app/build.gradle.kts') }}
-          restore-keys: |
-            android-ndk-cmake-${{ runner.os }}-
       - name: Install Android platform
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"'
       - name: Set up release signing
