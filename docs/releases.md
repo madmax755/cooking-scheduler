@@ -29,7 +29,7 @@ Add values to [GitHub Actions repository secrets](https://github.com/madmax755/c
 
 ## 4. Release a version
 
-**Tests** runs analysis and Flutter tests on pull requests and code pushes. Only use trusted commits for jobs with signing credentials. Changes to the default branch should go through a pull request.
+**Tests** runs analysis and Flutter tests on pull requests and on pushes to `main`. Website, docs and Markdown-only changes skip that workflow. Only use trusted commits for jobs with signing credentials. Changes to the default branch should go through a pull request.
 
 **Build** accepts an explicit `vX.Y.Z` tag or computes a patch, minor or major bump from the latest version tag, falling back to the version in `pubspec.yaml`. Minor and patch components run from 0 to 99. The store build number is `2000 + X*10000 + Y*100 + Z`. Use a fresh version for each store upload.
 

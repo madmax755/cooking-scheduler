@@ -2,9 +2,10 @@ name: Tests
 
 on:
   push:
-    branches: ["**"]
-    paths-ignore: ["docs/**", "**/*.md"]
+    branches: [main]
+    paths-ignore: ["docs/**", "site/**", "**/*.md"]
   pull_request:
+    paths-ignore: ["docs/**", "site/**", "**/*.md"]
   workflow_dispatch:
 
 permissions:
