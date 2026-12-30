@@ -8,6 +8,7 @@ Simmer can help time multiple dishes to finish together for a Sunday roast, Chri
 
 - [Multi-dish cooking timer with a worked 7 pm example](https://simmer.maxkendall.com/multi-dish-cooking-timer)
 - [Sunday roast timeline for a 6:30 pm dinner](https://simmer.maxkendall.com/sunday-roast-timeline)
+- [What time should I put the roast in the oven?](https://simmer.maxkendall.com/what-time-to-put-the-roast-in) Work backwards from serving to find when to preheat, when the roast goes in and when it comes out to rest.
 - [One-oven Christmas dinner timeline for 2 pm](https://simmer.maxkendall.com/christmas-dinner-timeline)
 - [Oven scheduling from serving time](https://simmer.maxkendall.com/oven-scheduling)
 
