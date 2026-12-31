@@ -456,6 +456,9 @@ nav a:hover { text-decoration: underline; }
 .site-footer { border-top: 1px solid var(--rule); }
 .footer-inner { min-height: 5.3rem; }
 .footer-inner .brand { font-size: 1.35rem; }
+.footer-more { flex-basis: 100%; margin: 0 0 1rem; font-size: .9rem; }
+.footer-more a { text-decoration: none; }
+.footer-more a:hover { text-decoration: underline; }
 
 .policy { max-width: 47rem; }
 .policy h1 { margin-block: .55rem .65rem; font-size: clamp(2.75rem, 7vw, 5.2rem); letter-spacing: -.055em; }
