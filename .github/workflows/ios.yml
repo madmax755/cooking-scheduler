@@ -1,8 +1,8 @@
 name: Build
 
-# Keep Fall Line's manual entry point. Publishing an existing GitHub release
-# also builds its assets. Store uploads always require a separate opt-in.
 on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       bump:
@@ -39,7 +39,9 @@ concurrency:
 jobs:
   prepare:
     # Pre-releases can carry an already-built test APK without store credentials.
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    if: >-
+      (github.event_name != 'push' || !github.event.deleted) &&
+      (github.event_name != 'release' || !github.event.release.prerelease)
     name: Version and plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -48,9 +50,10 @@ jobs:
       version: ${{ steps.version.outputs.build_name }}
       number: ${{ steps.version.outputs.build_number }}
       commit: ${{ steps.source.outputs.commit }}
-      android: ${{ github.event_name == 'release' || inputs.platforms != 'ios' }}
-      ios: ${{ github.event_name == 'release' || inputs.platforms != 'android' }}
-      publish: ${{ github.event_name == 'release' || inputs.publish }}
+      android: ${{ steps.version.outputs.release_tag != '' && (github.event_name != 'workflow_dispatch' || inputs.platforms != 'ios') }}
+      ios: ${{ steps.version.outputs.release_tag != '' && (github.event_name != 'workflow_dispatch' || inputs.platforms != 'android') }}
+      publish: ${{ steps.version.outputs.release_tag != '' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+      stores: ${{ steps.version.outputs.release_tag != '' && (github.event_name != 'workflow_dispatch' || (inputs.publish && inputs.stores)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,11 +69,17 @@ jobs:
         run: tool/ci_prepare.sh
       - name: Use the exact tagged commit for rebuilds
         id: source
+        if: steps.version.outputs.release_tag != ''
         env:
           TAG: ${{ steps.version.outputs.release_tag }}
         run: |
           set -euo pipefail
-          commit="$(git rev-parse --verify "refs/tags/$TAG^{commit}" 2>/dev/null || git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            commit="$(git rev-parse --verify "refs/tags/$TAG^{commit}" 2>/dev/null || git rev-parse HEAD)"
+          else
+            # Checkout already resolved the event's tagged commit.
+            commit="$(git rev-parse HEAD)"
+          fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
   android:
@@ -156,6 +165,7 @@ jobs:
           path: dist
       - name: Create release or replace its Android assets
         env:
+          # Release and tag events created with GITHUB_TOKEN do not start another Build.
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
           COMMIT: ${{ needs.prepare.outputs.commit }}
@@ -169,14 +179,16 @@ jobs:
               gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
             fi
           else
+            verify_tag=()
+            if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then verify_tag=(--verify-tag); fi
             gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
-              --target "$COMMIT" --generate-notes
+              --target "$COMMIT" --generate-notes "${verify_tag[@]}"
           fi
 
   play-internal:
     name: Google Play internal track
     needs: [prepare, android, release]
-    if: inputs.stores && inputs.publish && needs.prepare.outputs.android == 'true'
+    if: needs.prepare.outputs.stores == 'true' && needs.prepare.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -187,9 +199,16 @@ jobs:
         run: |
           if [[ -n "$CREDENTIALS" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             echo "::notice::Skipping Play because PLAY_SERVICE_ACCOUNT_JSON is missing."
+          else
+            echo "::error::Set the PLAY_SERVICE_ACCOUNT_JSON repository secret."
+            exit 1
           fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.play.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.play.outputs.enabled == 'true'
         with:
@@ -197,17 +216,18 @@ jobs:
           path: dist
       - name: Upload to Play internal
         if: steps.play.outputs.enabled == 'true'
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.maxkendall.simmer
-          releaseFiles: dist/*.aab
-          releaseName: ${{ needs.prepare.outputs.version }}
-          tracks: internal
-          status: completed
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          NUMBER: ${{ needs.prepare.outputs.number }}
+        run: |
+          set -euo pipefail
+          export AAB_PATH="dist/simmer-$VERSION.aab"
+          export VERSION_NAME="$VERSION" VERSION_CODE="$((2000 + NUMBER))"
+          python3 tool/play_internal_upload.py
 
   start-ios:
-    name: Start iOS workflows
+    name: Start unsigned iOS build
     needs: [prepare]
     if: >-
       !cancelled() && needs.prepare.result == 'success' &&
@@ -227,8 +247,18 @@ jobs:
         run: |
           gh workflow run ios-release.yml --repo "$GITHUB_REPOSITORY" --ref main \
             -f "tag=$TAG" -f "build_ref=$COMMIT" -f "publish=$PUBLISH"
+
+  start-testflight:
+    name: Start TestFlight upload
+    needs: [prepare, release]
+    if: needs.prepare.outputs.stores == 'true' && needs.prepare.outputs.ios == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
       - name: Start TestFlight if configured
-        if: inputs.stores && inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
@@ -237,6 +267,9 @@ jobs:
           if [[ "$CONFIGURED" == true ]]; then
             gh workflow run ios-testflight.yml --repo "$GITHUB_REPOSITORY" --ref main \
               -f "tag=$TAG" -f upload=true
-          else
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             echo "::notice::Skipping TestFlight because App Store Connect credentials are missing."
+          else
+            echo "::error::Set the App Store Connect credentials and APPLE_TEAM_ID."
+            exit 1
           fi

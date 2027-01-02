@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Published releases and explicit tags retain their versions. Manual builds
-# without a tag bump the newest release tag, or the pubspec version at first.
+# Stable tag pushes, published releases and explicit tags retain their versions.
+# Manual builds without a tag bump the latest release tag or pubspec version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,6 +24,11 @@ else
     *) echo "::error::Expected patch, minor or major." >&2; exit 1 ;;
   esac
   RELEASE_TAG="v$((next / 10000)).$((next / 100 % 100)).$((next % 100))"
+fi
+if [[ "${EVENT_NAME:-}" == release || "${EVENT_NAME:-}" == push ]] &&
+   [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "::notice::Ignoring non-stable tag $RELEASE_TAG."
+  exit 0
 fi
 export RELEASE_TAG
 tool/ci_version.sh

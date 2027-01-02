@@ -33,11 +33,25 @@ Add values to [GitHub Actions repository secrets](https://github.com/madmax755/c
 
 **Build** accepts an explicit `vX.Y.Z` tag or computes a patch, minor or major bump from the latest version tag, falling back to the version in `pubspec.yaml`. Minor and patch components run from 0 to 99. The store build number is `2000 + X*10000 + Y*100 + Z`. Use a fresh version for each store upload.
 
+Cut a release by tagging the intended commit from `main` and pushing that tag. For example, to follow `v1.0.2` (`12002`) with `v1.0.3` (`12003`):
+
+```sh
+git fetch origin
+git tag -a v1.0.3 origin/main -m 'Simmer 1.0.3'
+git push origin refs/tags/v1.0.3
+```
+
+The tag supplies the build name and store build number. The `+3` in `pubspec.yaml` does not set the store build number. Check Play Console before tagging to confirm the computed code is higher than existing codes.
+
 | Trigger | Result |
 | --- | --- |
+| Push a stable `vX.Y.Z` tag | Builds the tagged commit, creates or updates its GitHub Release, publishes the signed AAB to Play internal as a completed release, and starts the TestFlight upload |
+| Publish a stable GitHub Release for a `vX.Y.Z` tag | Runs the same builds and uploads for the tagged commit |
+| Push a prerelease tag or publish a GitHub prerelease | Skips the release builds and store uploads |
 | Manual, publish off | Workflow artifacts only |
 | Manual, publish on | Public GitHub release and the selected assets, replacing same-named files |
 | Manual, publish and stores on | Also requests Play internal and TestFlight uploads for selected platforms with configured credentials |
-| Publish a GitHub release with a version tag | Builds Android and unsigned iOS assets for that tag. Store uploads remain off |
 
-The iOS builds start as soon as **Build** has resolved the version, alongside the Android job. Check their own results even when the parent **Build** job succeeds. A missing store credential can skip an upload. Verify each store's status before inviting testers. These workflows do not submit a production store release.
+Use one automatic entry point per version. **Build** creates releases with GitHub's workflow token, so its own release publication does not trigger a second run. If an independent publication or retry runs for the same version, the Play job fails before uploading a reused code, and App Store Connect rejects a duplicate TestFlight build. The Play job also rejects codes below those already on Play.
+
+The unsigned iOS build starts alongside Android. **iOS TestFlight** starts after the GitHub Release job succeeds. Check its result separately in Actions, then verify processing in App Store Connect and availability on Play internal before inviting testers. Missing store credentials fail automatic releases and retain the skip behavior for manual **Build** runs. Manual **stores** defaults to off. The workflow writes only to Play internal and uploads the signed iOS build to TestFlight without submitting it for App Store review.
