@@ -72,7 +72,7 @@ flutter run
 
 Build an installable Android APK with `flutter build apk --release`. Without a local signing configuration, it uses your Android debug key. Switching signing keys requires uninstalling the previous build, which removes local data.
 
-See the [release checklist](docs/releases.md) for workflows, signing and device testing.
+Push a fresh stable `vX.Y.Z` tag from `main` to publish a GitHub Release, send the signed Android bundle to Google Play internal testing, and start the TestFlight upload. See the [release checklist](docs/releases.md) for version numbers, signing and store verification.
 
 ## Project layout
 
