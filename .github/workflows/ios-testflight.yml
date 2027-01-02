@@ -7,7 +7,7 @@ on:
         description: Release tag (vX.Y.Z). Leave blank to build main at its pubspec version.
         type: string
       upload:
-        description: Upload to TestFlight and allow temporary signing credentials if needed
+        description: Upload the signed IPA to TestFlight
         type: boolean
         default: false
 
@@ -72,13 +72,17 @@ jobs:
           PROVISIONING_PROFILE_SPECIFIER = $(SIMMER_PROFILE)
           CONFIG
       - name: Prepare App Store Connect key
-        if: inputs.upload
         env:
+          UPLOAD: ${{ inputs.upload }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
           KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           set -euo pipefail
+          if [[ "$UPLOAD" != true && -n "$IOS_PROVISIONING_PROFILE_BASE64" ]]; then
+            exit 0
+          fi
           [[ -n "$KEY_BASE64" && "$KEY_ID" =~ ^[a-zA-Z0-9]+$ && -n "$ISSUER" ]] || {
             echo "::error::Missing App Store Connect credentials."
             exit 1
@@ -94,20 +98,16 @@ jobs:
       - name: Install distribution identity and App Store profile
         id: signing
         env:
-          UPLOAD: ${{ inputs.upload }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_DISTRIBUTION_CERT_ID: ${{ secrets.IOS_DISTRIBUTION_CERT_ID }}
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
           : "${APPLE_TEAM_ID:?Set APPLE_TEAM_ID to sign iOS builds}"
-          if [[ "$UPLOAD" != true && -z "$IOS_DISTRIBUTION_P12_BASE64" ]]; then
-            echo "::error::Signing without an upload requires an existing distribution P12 and provisioning profile."
-            exit 1
-          fi
           python3 .ci-tools/tool/asc_dist_signing.py setup
       - name: Archive and export signed IPA
         env:
@@ -156,9 +156,6 @@ jobs:
           echo "::notice::Upload finished. Poll processing with the App Store Connect build status workflow."
       - name: Clean up signing credentials
         if: always() && steps.signing.outcome != 'skipped'
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: python3 .ci-tools/tool/asc_dist_signing.py cleanup
       - name: Remove App Store Connect key
         if: always()
