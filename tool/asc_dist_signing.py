@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Simmer TestFlight signing, adapted from Fall Line.
 
-Use a supplied distribution identity and App Store profile when available.
-Otherwise create a temporary pair through App Store Connect. Cleanup only
-removes files and Apple resources recorded by setup for this runner job.
+Use the shared distribution identity and a supplied or managed App Store
+profile. Cleanup removes local signing material from the runner.
 """
 
 import argparse
 import base64
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -206,55 +206,84 @@ def decode(value):
     return base64.b64decode("".join(value.split()), validate=True)
 
 
-def issue_pair(work):
-    api = connect()
+def distribution_certificate_id(api, p12_path):
+    configured_id = os.getenv("IOS_DISTRIBUTION_CERT_ID", "").strip()
+    if configured_id:
+        return configured_id
+
+    certificate = command("openssl", "pkcs12", "-in", p12_path, "-clcerts",
+                          "-nokeys", "-passin", "env:IOS_DISTRIBUTION_P12_PASSWORD")
+    result = subprocess.run(["openssl", "x509", "-noout", "-serial"],
+                            input=certificate, capture_output=True)
+    prefix, separator, serial = result.stdout.decode().strip().partition("=")
+    if result.returncode or prefix.lower() != "serial" or not separator:
+        raise Failure("Could not read the distribution certificate serial number from the P12.")
+    serial_number = int(serial, 16)
+
+    certificates = api.get_all("/v1/certificates", {"filter[certificateType]": "DISTRIBUTION"})
+    for certificate in certificates:
+        candidate = certificate["attributes"].get("serialNumber")
+        if candidate and int(candidate, 16) == serial_number:
+            return certificate["id"]
+    raise Failure("The shared P12 certificate was not found in App Store Connect.")
+
+
+def app_store_profile(api, profile_name, certificate_id):
     bundles = api.get_all("/v1/bundleIds", {"filter[identifier]": BUNDLE})
     bundle = next((b for b in bundles if b["attributes"]["identifier"] == BUNDLE
                    and b["attributes"]["platform"] in ("IOS", "UNIVERSAL")), None)
     if not bundle:
         raise Failure(f"Register the app ID {BUNDLE} before running TestFlight.")
 
-    key = work / "distribution.pem"
-    csr = command("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes",
-                  "-keyout", key, "-subj", "/CN=Simmer CI").decode()
-    cert = api.request("POST", "/v1/certificates", body={"data": {
-        "type": "certificates",
-        "attributes": {"certificateType": "IOS_DISTRIBUTION", "csrContent": csr},
-    }})["data"]
-    register(work, "cert-id", cert["id"])
+    profiles = api.get_all("/v1/profiles", {
+        "filter[profileType]": "IOS_APP_STORE",
+        "filter[profileState]": "ACTIVE",
+        "include": "bundleId,certificates",
+    })
+    cutoff = datetime.now(timezone.utc) + timedelta(days=7)
+    for profile in profiles:
+        relationships = profile["relationships"]
+        if relationships["bundleId"].get("data", {}).get("id") != bundle["id"]:
+            continue
+        certificates = relationships["certificates"].get("data", [])
+        if not any(cert["id"] == certificate_id for cert in certificates):
+            continue
+        attributes = profile["attributes"]
+        expires = datetime.fromisoformat(attributes["expirationDate"].replace("Z", "+00:00"))
+        if expires > cutoff:
+            log(f"Reusing an App Store provisioning profile for {BUNDLE}.")
+            return decode(attributes["profileContent"])
+
+    log(f"Creating an App Store provisioning profile for {BUNDLE}.")
     profile = api.request("POST", "/v1/profiles", body={"data": {
         "type": "profiles",
-        "attributes": {"name": work.name, "profileType": "IOS_APP_STORE"},
+        "attributes": {"name": profile_name, "profileType": "IOS_APP_STORE"},
         "relationships": {
             "bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
-            "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]},
+            "certificates": {"data": [{"type": "certificates", "id": certificate_id}]},
         },
     }})["data"]
-    register(work, "profile-id", profile["id"])
-    der = work / "certificate.cer"
-    der.write_bytes(decode(cert["attributes"]["certificateContent"]))
-    command("openssl", "x509", "-inform", "DER", "-in", der, "-out", work / "cert.pem")
-    password = secrets.token_urlsafe(32)
-    register(work, "password", password)
-    command("openssl", "pkcs12", "-export", "-inkey", key, "-in", work / "cert.pem",
-            "-out", work / "signing.p12", "-passout", f"file:{work / 'password'}")
-    return password, decode(profile["attributes"]["profileContent"])
+    return decode(profile["attributes"]["profileContent"])
 
 
 def credentials(work):
     p12 = os.getenv("IOS_DISTRIBUTION_P12_BASE64")
     password = os.getenv("IOS_DISTRIBUTION_P12_PASSWORD")
+    if not p12 or not p12.strip():
+        raise Failure("Set the IOS_DISTRIBUTION_P12_BASE64 GitHub Actions secret.")
+    if not password:
+        raise Failure("Set the IOS_DISTRIBUTION_P12_PASSWORD GitHub Actions secret.")
+
+    p12_path = work / "signing.p12"
+    p12_path.write_bytes(decode(p12))
     profile = os.getenv("IOS_PROVISIONING_PROFILE_BASE64")
-    if not (p12 or password or profile):
-        if os.getenv("UPLOAD") != "true":
-            raise Failure("Creating temporary signing credentials requires a TestFlight upload.")
-        log("Creating a temporary distribution identity and provisioning profile.")
-        return issue_pair(work)
-    if not (p12 and password and profile):
-        raise Failure("Supply the P12, its password and a provisioning profile together.")
-    log("Using the supplied distribution identity and provisioning profile.")
-    (work / "signing.p12").write_bytes(decode(p12))
-    return password, decode(profile)
+    if profile:
+        log("Using the supplied App Store provisioning profile.")
+        return password, decode(profile)
+
+    api = connect()
+    certificate_id = distribution_certificate_id(api, p12_path)
+    return password, app_store_profile(api, work.name, certificate_id)
 
 
 def install_identity(work, password, profile):
@@ -321,16 +350,6 @@ def cleanup(work):
     marker = work / "bundle-id"
     if work.is_symlink() or not marker.is_file() or marker.read_text() != BUNDLE:
         return
-    for name, resource in [("profile-id", "profiles"), ("cert-id", "certificates")]:
-        if (work / name).exists():
-            identifier = (work / name).read_text()
-            if not re.fullmatch(r"[A-Za-z0-9-]+", identifier):
-                warn(f"Skipping unexpected resource ID in {name}.")
-                continue
-            try:
-                connect().request("DELETE", f"/v1/{resource}/{identifier}")
-            except Exception as error:
-                warn(f"Could not remove temporary {resource}/{identifier}: {error}")
     if (work / "installed-uuid").exists():
         uuid = (work / "installed-uuid").read_text()
         if re.fullmatch(r"[a-fA-F0-9-]{36}", uuid):
